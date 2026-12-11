@@ -60,7 +60,7 @@ body {
 }
 
 .journal-distance {
-  height: var(--journal-run, 0px);
+  height: calc(var(--journal-run, 0px) + var(--chrome-reserve, 0px));
 }
 
 .journey-frame {
@@ -626,6 +626,11 @@ body {
   touch-action: manipulation;
 }
 
+.wellness-touch-wedge,
+.wellness-touch-label {
+  pointer-events: none;
+}
+
 .wellness-slice-outline {
   opacity: 0;
 }
@@ -1025,18 +1030,131 @@ body {
   }
 }
 
-@media (max-width: 640px) and (max-height: 680px) and (orientation: portrait) {
+@media (max-width: 640px) and (orientation: portrait) {
   .journey {
-    --frame-min: 568px;
-    --footer-height: 58px;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --margin: max(clamp(17px, 5vw, 32px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+    --footer-height: calc(72px + var(--safe-bottom));
+    --frame-min: 0px;
+    /* Keep the reading stage stable; only the road and footer follow the browser chrome. */
+    --chrome-offset: max(0px, 100dvh - 100svh);
+    --chrome-reserve: max(0px, 100lvh - 100svh);
+  }
+
+  .journey-runway {
+    height: clamp(790px, 132svh, 1140px);
+  }
+
+  .journey-loading {
+    padding: var(--safe-top) var(--margin) var(--safe-bottom);
   }
 
   .masthead {
-    min-height: 49px;
+    min-height: calc(59px + var(--safe-top));
+    padding-top: var(--safe-top);
   }
 
   .narratives {
-    top: 68px;
+    top: max(clamp(81px, 12svh, 117px), 72px + var(--safe-top));
+  }
+
+  .journey-start {
+    min-height: 48px;
+    padding-inline: 21px;
+  }
+
+  .scene {
+    bottom: calc(var(--footer-height) - var(--chrome-offset));
+    height: clamp(185px, 33svh, 306px);
+  }
+
+  .journey-footer {
+    bottom: calc(-1 * var(--chrome-offset));
+    padding-bottom: var(--safe-bottom);
+  }
+
+  .journey-footer::after {
+    bottom: calc(12px + var(--safe-bottom));
+  }
+
+  .references-link {
+    position: relative;
+  }
+
+  .references-link::after {
+    position: absolute;
+    inset: -8px -4px;
+    content: "";
+  }
+
+  .road-journal {
+    top: max(65px + var(--safe-top), 9svh);
+    bottom: calc(var(--footer-height) + clamp(139px, 24svh, 197px));
+  }
+
+  .journal-beat {
+    padding-inline: max(var(--margin), 5.5vw);
+  }
+
+  .journal-prose {
+    font-size: 1rem;
+    line-height: 1.53;
+  }
+
+  [data-beat="carry-forward"] {
+    opacity: var(--closing-opacity, 1);
+  }
+
+  .stress-key {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    font-size: .92rem;
+  }
+
+  .stress-key :is(dt, dd) {
+    display: inline;
+  }
+
+  .stress-key dt::after {
+    content: ": ";
+  }
+
+  .wellness-workbench {
+    inset-block-start: max(67px + var(--safe-top), 9svh);
+  }
+
+  .wellness-chart svg {
+    width: min(100%, 402px);
+  }
+
+  .wellness-choice select {
+    appearance: none;
+    min-height: 44px;
+    padding-inline-end: 28px;
+    font-size: 1rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%232d382e' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 9px center;
+  }
+
+  .wellness-touch-wedge,
+  .wellness-touch-label {
+    pointer-events: all;
+  }
+}
+
+@media (max-width: 380px) and (orientation: portrait) {
+  .journey {
+    --footer-height: calc(58px + var(--safe-bottom));
+  }
+
+  .masthead {
+    min-height: calc(49px + var(--safe-top));
+  }
+
+  .narratives {
+    top: calc(68px + var(--safe-top));
   }
 
   .story-copy {
@@ -1044,8 +1162,8 @@ body {
     line-height: 1.47;
   }
 
-  .scene {
-    height: 174px;
+  .journal-copy h2 {
+    font-size: clamp(1.95rem, 8.8vw, 2.2rem);
   }
 
   .opening .subtitle {
@@ -1066,17 +1184,16 @@ body {
   }
 
   .road-journal {
-    top: 57px;
-    bottom: calc(var(--footer-height) + 157px);
+    top: calc(57px + var(--safe-top));
   }
 
   .wellness-workbench {
-    inset-block-start: 57px;
+    inset-block-start: calc(57px + var(--safe-top));
     gap: 5px;
   }
 
   .wellness-chart svg {
-    max-height: clamp(125px, 25svh, 156px);
+    max-height: clamp(112px, 100svh - 415px - var(--safe-top) - var(--safe-bottom), 184px);
   }
 
   .wellness-dimension-label {
@@ -1088,6 +1205,10 @@ body {
     margin-top: 6px;
     font-size: .87rem;
     text-shadow: 0 0 4px var(--paper);
+  }
+
+  .journey[data-wellness-active] [data-sky] {
+    opacity: .35;
   }
 }
 
@@ -1267,6 +1388,7 @@ body {
 
   .journey-footer {
     position: relative;
+    inset: auto;
     order: 4;
   }
 

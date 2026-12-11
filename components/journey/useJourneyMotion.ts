@@ -12,6 +12,7 @@ const skySpeed = .1;
 const farHillSpeed = .25;
 const nearHillSpeed = .55;
 const motionQuery = "(prefers-reduced-motion: no-preference) and (height > 345px)";
+const portraitQuery = "(max-width: 640px) and (orientation: portrait)";
 const pullAwayProgress = .048;
 
 export type ExperiencePhase = "loading" | "ready" | "starting" | "journey";
@@ -61,6 +62,7 @@ export function useJourneyMotion(
 
     const media = gsap.matchMedia();
     media.add(motionQuery, () => {
+      const portrait = window.matchMedia(portraitQuery);
       const select = gsap.utils.selector(element);
       const [car, sky, farHills, nearHills, roadside, road] = [
         "car", "sky", "far-hills", "near-hills", "roadside", "road",
@@ -75,6 +77,7 @@ export function useJourneyMotion(
       const count = select("[data-route-count]")[0];
       const journal = select("[data-road-journal]")[0] as HTMLElement;
       const stack = select("[data-journal-scroll]")[0] as HTMLElement;
+      const closingReflection = select('[data-beat="carry-forward"]')[0] as HTMLElement;
       const beats = select("[data-beat]") as HTMLElement[];
       const wheelBeat = select('[data-beat="wellness-wheel"]')[0] as HTMLElement;
       const lastBeat = beats[beats.length - 1];
@@ -89,6 +92,7 @@ export function useJourneyMotion(
       let wheelEntry = 0;
       let wheelHold = 0;
       let wheelActive = false;
+      let readingRun = 0;
       let points: RoutePoint[] = [];
 
       function measureJourney() {
@@ -104,9 +108,10 @@ export function useJourneyMotion(
           return journalHeight + beat.offsetTop - entryTop;
         };
         wheelEntry = beatShift(wheelBeat);
-        wheelHold = Math.min(330, Math.max(210, journalHeight * .75));
-        const finalTop = Math.min(lead, journalHeight - lastCopy.offsetHeight - 24);
-        const readingRun = journalHeight + lastBeat.offsetTop - finalTop + wheelHold;
+        wheelHold = Math.min(330, Math.max(portrait.matches ? 285 : 210, journalHeight * .75));
+        const finalLead = portrait.matches ? Math.max(lead, journalHeight * .29) : lead;
+        const finalTop = Math.min(finalLead, journalHeight - lastCopy.offsetHeight - 24);
+        readingRun = journalHeight + lastBeat.offsetTop - finalTop + wheelHold;
         const arrivalHold = Math.min(44, journalHeight * .12);
         route!.style.setProperty("--journal-run", `${readingRun}px`);
         points = [
@@ -132,6 +137,7 @@ export function useJourneyMotion(
       }
 
       function render(scroll: number) {
+        const mobile = portrait.matches;
         const distance = distanceAlongRoute(points, scroll);
         const departureProgress = clamp(distance / departureDistance);
         const arriving = ease(clamp((distance - 5550) / (destination - 5550)));
@@ -160,14 +166,18 @@ export function useJourneyMotion(
         daylight.setAttribute("opacity", String(1 - sunset));
         evening.setAttribute("opacity", String(sunset));
 
-        const departure = ease(clamp((departureProgress - .35) / .23));
-        const arrival = ease(clamp((departureProgress - .61) / .23));
+        const departure = ease(clamp((departureProgress - (mobile ? .4 : .35)) / .23));
+        const arrival = ease(clamp((departureProgress - (mobile ? .65 : .61)) / (mobile ? .2 : .23)));
         reveal(opening, 1 - departure, -16 * departure);
-        reveal(paragraphs, 1 - ease(clamp((departureProgress - .18) / .12)));
-        reveal(bridge, ease(clamp((departureProgress - .26) / .12)));
+        reveal(paragraphs, 1 - ease(clamp((departureProgress - (mobile ? .23 : .18)) / .12)));
+        reveal(bridge, ease(clamp((departureProgress - (mobile ? .31 : .26)) / .12)));
         reveal(firstMile, arrival * (1 - leavingFirstMile), 16 * (1 - arrival - leavingFirstMile));
         reveal(cue, 1 - clamp((departureProgress - .05) / .2));
-        const elapsed = Math.max(0, scroll - departureRun.current);
+        if (mobile) {
+          closingReflection.style.setProperty("--closing-opacity", String(1 - ease(clamp((distance - 6050) / 140))));
+        }
+        // On phones, the scroll reserve can outlast the artwork as browser bars retract.
+        const elapsed = gsap.utils.clamp(0, readingRun, scroll - departureRun.current);
         const stationTime = elapsed - wheelEntry;
         const readingTravel = elapsed - gsap.utils.clamp(0, wheelHold, stationTime);
         stack.style.transform = `translateY(${journalHeight - readingTravel}px)`;
@@ -207,6 +217,7 @@ export function useJourneyMotion(
           node.removeAttribute("transform");
         });
         [opening, paragraphs, bridge, firstMile, cue, track, stack].forEach((node) => node.removeAttribute("style"));
+        closingReflection.style.removeProperty("--closing-opacity");
         cargo.forEach((bag) => {
           bag.setAttribute("opacity", "0");
           bag.removeAttribute("transform");

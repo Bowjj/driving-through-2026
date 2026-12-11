@@ -57,6 +57,8 @@ export function WellnessWheel({ selection }: { selection?: WellnessSelection }) 
             )}
             {selection && (
               <>
+                <path className="wellness-touch-wedge" d={sector(38, index)} fill="transparent" stroke="none" />
+                <rect className="wellness-touch-label" x={labelSide < 0 ? labelX - 47 : labelX - 3} y={labelY - 8} width="50" height="16" fill="transparent" stroke="none" />
                 <path className="wellness-label-leader" d={`M${point(38, midpoint)}L${labelX - 2 * labelSide} ${labelY}`} />
                 <text className="wellness-dimension-label" x={labelX} y={labelY} dy=".33em" textAnchor={labelSide < 0 ? "end" : "start"}>
                   {dimension.name}
