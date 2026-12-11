@@ -1,3 +1,5 @@
+import { climbEnd, climbStart, roadContour, roadEnd } from "./terrain";
+
 export function Road() {
   return (
     <>
@@ -11,15 +13,18 @@ export function Road() {
           <path d="M54 15h4m41 6 9-.5m75-7 9-.5m4 9h5" stroke="#f0ddac" strokeWidth="1.05" strokeLinecap="round" />
         </pattern>
       </defs>
-      <path d="M0 280h1440v70H0Z" fill="#a9ae89" />
-      <path d="M0 281h1440v48H0Z" fill="#555e55" />
       <g data-road>
-        <rect x="-20" y="281" width="2460" height="48" fill="url(#road-detail)" />
-        <rect x="-20" y="329" width="2460" height="21" fill="url(#verge-detail)" />
+        <path d={`${roadContour(280)}V350H-20Z`} fill="#a9ae89" />
+        <path d={`${roadContour(281)}V329H-20Z`} fill="#555e55" />
+        <path d={`${roadContour(329)}V350H-20Z`} fill="#a9ae89" />
+        <rect x="-20" y="281" width={climbStart + 20} height="48" fill="url(#road-detail)" />
+        <rect x={climbEnd} y="281" width={roadEnd - climbEnd} height="48" fill="url(#road-detail)" />
+        <path d={roadContour(322, true)} fill="none" stroke="#d6c693" strokeWidth="2.2" strokeDasharray="39 33" strokeLinecap="round" />
+        <rect x="-20" y="333" width={roadEnd + 20} height="17" fill="url(#verge-detail)" />
+        <path d={`${roadContour(281)}${roadContour(328)}`} fill="none" stroke="#3f493f" strokeWidth="1.5" />
+        <path d={`${roadContour(285)}${roadContour(324)}`} fill="none" stroke="#c9c3a3" strokeWidth=".85" opacity=".78" />
+        <path d={roadContour(333)} fill="none" stroke="#c6c19a" strokeWidth="1" />
       </g>
-      <path d="M0 281h1440m-1440 47h1440" fill="none" stroke="#3f493f" strokeWidth="1.5" />
-      <path d="M0 285h1440m-1440 39h1440" fill="none" stroke="#c9c3a3" strokeWidth=".85" opacity=".78" />
-      <path d="M0 333h1440" fill="none" stroke="#c6c19a" strokeWidth="1" />
     </>
   );
 }

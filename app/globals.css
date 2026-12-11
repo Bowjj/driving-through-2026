@@ -52,7 +52,15 @@ body {
   --frame-min: 675px;
   --margin: clamp(24px, 5vw, 90px);
   --footer-height: 82px;
-  min-height: calc(max(100svh, var(--frame-min)) + 145svh);
+  --car-home: 455;
+}
+
+.journey-runway {
+  height: 145svh;
+}
+
+.journal-distance {
+  height: var(--journal-run, 0px);
 }
 
 .journey-frame {
@@ -345,7 +353,7 @@ body {
     padding-top: clamp(8px, 3svh, 29px);
   }
 
-  .journey:not([data-experience="journey"]) :is(.masthead, .journey-footer, .first-mile),
+  .journey:not([data-experience="journey"]) :is(.masthead, .journey-footer, .first-mile, .road-journal),
   .journey:is([data-experience="loading"], [data-experience="ready"]) .opening,
   .journey[data-experience="loading"] .journey-frame {
     visibility: hidden;
@@ -474,7 +482,98 @@ body {
 }
 
 .car-home {
-  transform: translateX(455px);
+  transform: translateX(calc(var(--car-home) * 1px));
+}
+
+.road-journal {
+  position: absolute;
+  z-index: 1;
+  inset: max(89px, 11.5svh) 0 calc(var(--footer-height) + min(34svh, 254px));
+  overflow: clip;
+  mask-image: linear-gradient(transparent, #000 19px, #000 calc(100% - 23px), transparent);
+  pointer-events: none;
+}
+
+.journal-scroll {
+  position: relative;
+  transform: translateY(100%);
+}
+
+.journal-thread {
+  display: contents;
+}
+
+.journal-beat {
+  display: flex;
+  min-height: clamp(240px, 51svh, 495px);
+  padding: 0 max(var(--margin), calc((100% - 62rem) / 2)) clamp(36px, 10svh, 82px);
+}
+
+.journal-beat[data-position="right"] {
+  justify-content: flex-end;
+}
+
+.journal-beat[data-position="center"] {
+  justify-content: center;
+  text-align: center;
+}
+
+.journal-thread[data-thread="wellness"] .journal-beat {
+  min-height: clamp(260px, 58svh, 545px);
+}
+
+.journal-copy {
+  align-self: flex-start;
+  width: min(100%, 32rem);
+  text-wrap: pretty;
+  pointer-events: auto;
+}
+
+.journal-label {
+  margin-bottom: 10px;
+  color: var(--clay);
+}
+
+.journal-copy h2 {
+  color: var(--ink);
+  font: 525 clamp(2.2rem, 4.6vw, 4.2rem) / 1.01 var(--serif);
+  letter-spacing: -.055em;
+  word-spacing: .07em;
+  text-wrap: balance;
+}
+
+.journal-copy h2 + p {
+  margin-top: 13px;
+  color: var(--ink-soft);
+  font-size: clamp(.97rem, 1.4vw, 1.12rem);
+  line-height: 1.55;
+}
+
+.journal-aside {
+  max-width: 43ch;
+  margin-top: 12px;
+  color: var(--ink-soft);
+  font-size: .83rem;
+  line-height: 1.5;
+}
+
+.journal-aside span {
+  margin-inline-end: .38em;
+  color: var(--clay);
+  font-weight: 680;
+}
+
+.roadside-transcript {
+  @apply sr-only;
+}
+
+.static-wheel {
+  display: none;
+}
+
+[data-beat="carry-forward"] {
+  min-height: 0;
+  padding-bottom: 0;
 }
 
 .journey-footer {
@@ -517,13 +616,14 @@ body {
 }
 
 @media (max-width: 1010px) {
-  .car-home {
-    transform: translateX(540px);
+  .journey {
+    --car-home: 540;
   }
 }
 
 @media (max-width: 640px) {
   .journey {
+    --car-home: 575;
     --car-advance: 98;
     --frame-min: 680px;
     --margin: clamp(17px, 5vw, 32px);
@@ -578,8 +678,18 @@ body {
     height: clamp(224px, 30svh, 285px);
   }
 
-  .car-home {
-    transform: translateX(575px);
+  .road-journal {
+    top: max(65px, 10svh);
+    bottom: calc(var(--footer-height) + min(27svh, 208px));
+  }
+
+  .journal-beat {
+    justify-content: center;
+    padding-inline: max(var(--margin), 7vw);
+  }
+
+  .journal-beat[data-position="right"] {
+    justify-content: center;
   }
 
   .sun {
@@ -624,6 +734,11 @@ body {
 
   .scene {
     height: 174px;
+  }
+
+  .road-journal {
+    top: 57px;
+    bottom: calc(var(--footer-height) + 157px);
   }
 }
 
@@ -693,6 +808,32 @@ body {
     height: clamp(128px, 36svh, 275px);
   }
 
+  .road-journal {
+    top: max(48px, 11svh);
+    bottom: calc(var(--footer-height) + min(26svh, 200px));
+  }
+
+  .journal-copy {
+    width: min(100%, 37rem);
+  }
+
+  .journal-aside {
+    max-width: none;
+  }
+
+  .journal-copy h2 {
+    font-size: clamp(1.85rem, min(5.5vw, 9svh), 3.2rem);
+  }
+
+  .journal-copy h2 + p {
+    margin-top: 8px;
+    font-size: clamp(.875rem, 2.4svh, 1rem);
+  }
+
+  .journal-label {
+    margin-bottom: 5px;
+  }
+
   .journey-footer::after {
     bottom: 5px;
   }
@@ -710,8 +851,9 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce), (height <= 345px), (scripting: none) {
-  .journey {
-    min-height: 0;
+  .journey-runway,
+  .journal-distance {
+    display: none;
   }
 
   .journey-frame {
@@ -750,7 +892,41 @@ body {
 
   .journey-footer {
     position: relative;
+    order: 4;
+  }
+
+  .road-journal {
+    position: relative;
+    inset: auto;
     order: 3;
+    overflow: visible;
+    mask-image: none;
+    pointer-events: auto;
+  }
+
+  .journal-scroll {
+    transform: none;
+  }
+
+  .journal-beat,
+  .journal-thread[data-thread="wellness"] .journal-beat {
+    min-height: 0;
+    padding-bottom: clamp(38px, 8svh, 80px);
+  }
+
+  .journal-beat:last-child {
+    padding-bottom: 50px;
+  }
+
+  .roadside-transcript {
+    @apply not-sr-only;
+    margin-top: 12px;
+  }
+
+  .static-wheel {
+    display: block;
+    width: 76px;
+    margin-top: 16px;
   }
 
   .figure-caption {

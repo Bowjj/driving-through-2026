@@ -1,6 +1,6 @@
 export const wheelRadius = 14.5;
 
-export function IllustratedCar() {
+export function IllustratedCar({ cargo = false }: { cargo?: boolean }) {
   return (
     <g data-car>
       <g className="car-home">
@@ -20,8 +20,28 @@ export function IllustratedCar() {
           <path d="M73 232v-10q0-3 3-3h20q4 0 4 3l1 10Z" fill="#d9b971" strokeWidth="1.4" />
           <path d="M81 220v12m12-12v12m-10-13v-3h7v3" fill="none" strokeWidth="1.1" />
         </g>
+        {cargo && <RoofLuggage />}
         <Wheel x={40} />
         <Wheel x={139} />
+      </g>
+    </g>
+  );
+}
+
+function RoofLuggage() {
+  return (
+    <g stroke="#414438" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round">
+      <g data-cargo="first" opacity="0">
+        <path d="M101 232v-11q0-2 3-3l13 .5 3 4v9Z" fill="#a1aa90" />
+        <path d="M108 219v12m6-12v12m-7-13 1-3h5l1 3" fill="none" strokeWidth=".9" />
+      </g>
+      <g data-cargo="second" opacity="0">
+        <path d="m62 218-1-10 3-4 29-1 4 4 1 10Z" fill="#b27a61" />
+        <path d="m69 205 1 12m20-12 1 11m-15-12v-3h8v2m-11 8 5-.1" fill="none" strokeWidth=".9" />
+      </g>
+      <g data-cargo="third" opacity="0">
+        <path d="m97 216 1-10q8-7 16 0l4 10Z" fill="#a5b7bc" />
+        <path d="m105 205 1 10m8-8.5 1.5 8.5" fill="none" strokeWidth=".85" />
       </g>
     </g>
   );

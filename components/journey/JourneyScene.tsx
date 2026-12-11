@@ -8,7 +8,7 @@ export function JourneyScene() {
       <svg className="world" viewBox="0 0 1440 350" preserveAspectRatio="xMidYMax slice" focusable="false">
         <g className="countryside"><Landscape /></g>
         <Road />
-        <IllustratedCar />
+        <IllustratedCar cargo />
       </svg>
     </div>
   );

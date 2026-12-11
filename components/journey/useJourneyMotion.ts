@@ -2,10 +2,11 @@ import { useLayoutEffect, useRef, type RefObject } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { wheelRadius } from "./IllustratedCar";
+import { roadGrade } from "./terrain";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const routeDistance = 910; // SVG units; the car and camera share this distance.
+const departureDistance = 910;
 const skySpeed = .1;
 const farHillSpeed = .25;
 const nearHillSpeed = .55;
@@ -14,17 +15,43 @@ const pullAwayProgress = .048;
 
 export type ExperiencePhase = "loading" | "ready" | "starting" | "journey";
 
+type RoutePoint = { scroll: number; distance: number };
+
+function distanceAlongRoute(points: RoutePoint[], scroll: number) {
+  const index = points.findIndex((point) => point.scroll > scroll);
+  if (index < 1) return points[points.length - 1].distance;
+
+  const from = points[index - 1];
+  const to = points[index];
+  const width = to.scroll - from.scroll;
+  const t = (scroll - from.scroll) / width;
+  const pace = (to.distance - from.distance) / width;
+  if (index === 1) return t * to.distance;
+
+  // Join adjoining stretches at a shared speed; only the arrival has zero speed.
+  const previous = points[index - 2];
+  const next = points[index + 1];
+  const previousPace = (from.distance - previous.distance) / (from.scroll - previous.scroll);
+  const nextPace = next ? (next.distance - to.distance) / (next.scroll - to.scroll) : 0;
+  const fromPace = index === 2 ? previousPace : 2 * pace * previousPace / (pace + previousPace);
+  const toPace = next ? 2 * pace * nextPace / (pace + nextPace) : 0;
+  return from.distance + t * t * (3 - 2 * t) * (to.distance - from.distance)
+    + width * t * (1 - t) * ((1 - t) * fromPace - t * toPace);
+}
+
 export function useJourneyMotion(
   frame: RefObject<HTMLDivElement | null>,
   phase: ExperiencePhase,
   setPhase: (phase: ExperiencePhase) => void,
 ) {
   const scrollDriver = useRef<ScrollTrigger | null>(null);
+  const departureRun = useRef(0);
 
   useLayoutEffect(() => {
     const element = frame.current;
-    const route = element?.closest(".journey");
-    if (!element || !route) return;
+    const route = element?.closest<HTMLElement>(".journey");
+    const runway = route?.querySelector<HTMLElement>("[data-runway]");
+    if (!element || !route || !runway) return;
 
     const restoration = history.scrollRestoration;
     history.scrollRestoration = "manual";
@@ -37,17 +64,50 @@ export function useJourneyMotion(
         "car", "sky", "far-hills", "near-hills", "roadside", "road",
       ].map((name) => select(`[data-${name}]`)[0]);
       const wheels = select("[data-wheel]");
+      const cargo = select("[data-cargo]");
+      const [daylight, evening] = [select("[data-daylight]")[0], select("[data-evening]")[0]];
       const [opening, firstMile, cue, track] = [
         "opening", "first-mile", "scroll-cue", "track-fill",
       ].map((name) => select(`[data-${name}]`)[0] as HTMLElement);
       const count = select("[data-route-count]")[0];
+      const journal = select("[data-road-journal]")[0] as HTMLElement;
+      const stack = select("[data-journal-scroll]")[0] as HTMLElement;
+      const beats = select("[data-beat]") as HTMLElement[];
+      const lastBeat = beats[beats.length - 1];
+      const lastCopy = lastBeat.querySelector<HTMLElement>(".journal-copy")!;
+      const destination = Number(lastBeat.dataset.distance);
       const clamp = gsap.utils.clamp(0, 1);
       const ease = gsap.parseEase("sine.inOut");
-      let advance = readAdvance();
+      let advance = 0;
+      let home = 0;
+      let journalHeight = 0;
       let previousPercent = -1;
+      let points: RoutePoint[] = [];
 
-      function readAdvance() {
-        return Number(getComputedStyle(element!).getPropertyValue("--car-advance"));
+      function measureJourney() {
+        const styles = getComputedStyle(element!);
+        advance = Number(styles.getPropertyValue("--car-advance"));
+        home = Number(styles.getPropertyValue("--car-home"));
+        departureRun.current = element!.offsetHeight + runway!.offsetHeight - window.innerHeight;
+        journalHeight = journal.clientHeight;
+        const lead = Math.min(68, journalHeight * .24);
+        const finalTop = Math.min(lead, journalHeight - lastCopy.offsetHeight - 24);
+        const readingRun = journalHeight + lastBeat.offsetTop - finalTop;
+        const arrivalHold = Math.min(44, journalHeight * .12);
+        route!.style.setProperty("--journal-run", `${readingRun}px`);
+        points = [
+          { scroll: 0, distance: 0 },
+          { scroll: departureRun.current, distance: departureDistance },
+          ...beats.map((beat) => {
+            const copyHeight = beat.querySelector<HTMLElement>(".journal-copy")!.offsetHeight;
+            const entryTop = Math.min(lead, Math.max(22, journalHeight - copyHeight - 24));
+            return {
+              scroll: departureRun.current + journalHeight + beat.offsetTop - entryTop,
+              distance: Number(beat.dataset.distance),
+            };
+          }),
+        ];
+        points[points.length - 1].scroll = departureRun.current + readingRun - arrivalHold;
       }
 
       function reveal(node: HTMLElement, opacity: number, offset = 0) {
@@ -56,12 +116,16 @@ export function useJourneyMotion(
         node.style.pointerEvents = opacity === 0 ? "none" : "auto";
       }
 
-      function render(progress: number) {
-        const distance = progress * routeDistance;
-        const carOffset = progress * advance;
+      function render(scroll: number) {
+        const distance = distanceAlongRoute(points, scroll);
+        const departureProgress = clamp(distance / departureDistance);
+        const arriving = ease(clamp((distance - 5550) / (destination - 5550)));
+        const carOffset = departureProgress * advance + advance * .24 * arriving;
         const camera = carOffset - distance;
+        const grade = roadGrade(home + distance + 89);
+        const leavingFirstMile = ease(clamp((scroll - departureRun.current) / (journalHeight * .3)));
 
-        car.setAttribute("transform", `translate(${carOffset} 0)`);
+        car.setAttribute("transform", `translate(${carOffset} ${grade.lift}) rotate(${grade.angle} ${home + 89} 314)`);
         sky.setAttribute("transform", `translate(${camera * skySpeed} 0)`);
         farHills.setAttribute("transform", `translate(${camera * farHillSpeed} 0)`);
         nearHills.setAttribute("transform", `translate(${camera * nearHillSpeed} 0)`);
@@ -70,34 +134,46 @@ export function useJourneyMotion(
 
         const rotation = (distance / wheelRadius) * (180 / Math.PI);
         wheels.forEach((wheel) => wheel.setAttribute("transform", `rotate(${rotation})`));
+        cargo.forEach((bag, index) => {
+          const packing = ease(clamp((distance - (2230 + index * 305)) / 185));
+          const unpacking = ease(clamp((distance - (3970 - index * 94)) / 190));
+          const loaded = packing * (1 - unpacking);
+          bag.setAttribute("opacity", String(loaded));
+          bag.setAttribute("transform", `translate(0 ${-9 * (1 - loaded)})`);
+        });
+        const sunset = ease(clamp((distance - 5200) / 690));
+        daylight.setAttribute("opacity", String(1 - sunset));
+        evening.setAttribute("opacity", String(sunset));
 
-        const departure = ease(clamp((progress - .35) / .23));
-        const arrival = ease(clamp((progress - .61) / .23));
+        const departure = ease(clamp((departureProgress - .35) / .23));
+        const arrival = ease(clamp((departureProgress - .61) / .23));
         reveal(opening, 1 - departure, -16 * departure);
-        reveal(firstMile, arrival, 16 * (1 - arrival));
-        reveal(cue, 1 - clamp((progress - .05) / .2));
+        reveal(firstMile, arrival * (1 - leavingFirstMile), 16 * (1 - arrival - leavingFirstMile));
+        reveal(cue, 1 - clamp((departureProgress - .05) / .2));
+        stack.style.transform = `translateY(${journalHeight - Math.max(0, scroll - departureRun.current)}px)`;
 
+        const progress = distance / destination;
         track.style.transform = `scaleX(${progress})`;
-        const percent = Math.round(progress * 100);
+        const percent = Math.floor(progress * 100);
         if (percent !== previousPercent) {
           count.textContent = `${String(percent).padStart(2, "0")}%`;
           previousPercent = percent;
         }
       }
 
+      measureJourney();
+      const renderTrigger = (self: ScrollTrigger) => render(self.progress * (self.end - self.start));
       const trigger = ScrollTrigger.create({
         trigger: route,
         start: "top top",
         end: "bottom bottom",
-        onUpdate: (self) => render(self.progress),
-        onRefresh: (self) => {
-          advance = readAdvance();
-          render(self.progress);
-        },
+        onRefreshInit: measureJourney,
+        onUpdate: renderTrigger,
+        onRefresh: renderTrigger,
       });
 
       scrollDriver.current = trigger;
-      render(trigger.progress);
+      renderTrigger(trigger);
 
       return () => {
         scrollDriver.current = null;
@@ -105,7 +181,14 @@ export function useJourneyMotion(
         [car, sky, farHills, nearHills, roadside, road, ...wheels].forEach((node) => {
           node.removeAttribute("transform");
         });
-        [opening, firstMile, cue, track].forEach((node) => node.removeAttribute("style"));
+        [opening, firstMile, cue, track, stack].forEach((node) => node.removeAttribute("style"));
+        cargo.forEach((bag) => {
+          bag.setAttribute("opacity", "0");
+          bag.removeAttribute("transform");
+        });
+        daylight.removeAttribute("opacity");
+        evening.setAttribute("opacity", "0");
+        route.style.removeProperty("--journal-run");
         count.textContent = "00%";
       };
     });
@@ -117,7 +200,7 @@ export function useJourneyMotion(
   }, [frame]);
 
   useLayoutEffect(() => {
-    if (phase === "journey") {
+    if (phase === "ready" || phase === "journey") {
       ScrollTrigger.refresh();
       return;
     }
@@ -134,7 +217,7 @@ export function useJourneyMotion(
     // Advance the actual scroll position while input is locked so the same
     // renderer owns the car from pull-away through the first user scroll.
     const pullAway = gsap.to(position, {
-      y: driver.start + (driver.end - driver.start) * pullAwayProgress,
+      y: driver.start + departureRun.current * pullAwayProgress,
       duration: .76,
       ease: "power2.inOut",
       onUpdate: () => {

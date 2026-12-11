@@ -5,6 +5,7 @@ import { journey } from "../../content/journey";
 import { JourneyCover } from "./JourneyCover";
 import { JourneyLoading } from "./JourneyLoading";
 import { JourneyScene } from "./JourneyScene";
+import { RoadJournal } from "./RoadJournal";
 import { useJourneyMotion, type ExperiencePhase } from "./useJourneyMotion";
 
 export function JourneyExperience() {
@@ -64,6 +65,7 @@ export function JourneyExperience() {
           </article>
         </div>
 
+        <RoadJournal />
         <JourneyScene />
 
         <footer className="journey-footer frame-inset">
@@ -72,6 +74,8 @@ export function JourneyExperience() {
           <p className="eyebrow course-note">MH–TBCY <span>·</span> 2026</p>
         </footer>
       </div>
+      <div className="journey-runway" data-runway aria-hidden="true" />
+      <div className="journal-distance" aria-hidden="true" />
     </main>
   );
 }
