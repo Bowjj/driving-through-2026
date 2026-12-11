@@ -60,7 +60,8 @@ export const classQuote = "Ayawg patambal kay gasto ra.";
 export const arrival = {
   next: "Next destination: 2027.",
   thanks: "Thank you for coming along on my journey.",
-  sources: "Reflections informed by MH-TBCY class discussions. Design inspired by The Pudding’s emotion-wheel story.",
+  signature: "bowj, signing out.",
+  date: "December 2026",
 };
 
 export const milestones: readonly Milestone[] = [

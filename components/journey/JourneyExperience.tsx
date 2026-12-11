@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { journey } from "../../content/journey";
 import type { WellnessId } from "../../content/wellness";
 import { JourneyCover } from "./JourneyCover";
@@ -8,7 +9,7 @@ import { JourneyLoading } from "./JourneyLoading";
 import { JourneyScene } from "./JourneyScene";
 import { RoadJournal } from "./RoadJournal";
 import { useJourneyMotion, type ExperiencePhase } from "./useJourneyMotion";
-import { WellnessWheel } from "./WellnessWheel";
+import { WellnessStop, WellnessWheel } from "./WellnessWheel";
 
 export function JourneyExperience() {
   const [phase, setPhase] = useState<ExperiencePhase>("loading");
@@ -75,13 +76,17 @@ export function JourneyExperience() {
           </article>
         </div>
 
-        <RoadJournal wellness={wellness} />
-        <JourneyScene stationWheel={<WellnessWheel {...wellness} />} />
+        <RoadJournal />
+        <JourneyScene stationWheel={<WellnessWheel />} />
+        <WellnessStop {...wellness} />
 
         <footer className="journey-footer frame-inset">
           <p className="eyebrow figure-caption"><span>Fig. 01</span> The Open Road</p>
           <ScrollIndicator />
-          <p className="eyebrow course-note">MH–TBCY <span>·</span> 2026</p>
+          <div className="course-note">
+            <p className="eyebrow">MH–TBCY <span>·</span> 2026</p>
+            <Link className="references-link" href="/references" prefetch={false}>References</Link>
+          </div>
         </footer>
       </div>
       <div className="journey-runway" data-runway aria-hidden="true" />

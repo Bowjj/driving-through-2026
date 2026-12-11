@@ -1,6 +1,6 @@
 import { arrival, classQuote, milestones, roadsideMessages, stressModel } from "../../content/journey";
 import { wellnessFocus } from "../../content/wellness";
-import { WellnessReading, type WellnessSelection } from "./WellnessWheel";
+import { WellnessTranscript } from "./WellnessWheel";
 
 const focusPassages: Record<string, string> = {
   "emotional-focus": wellnessFocus.emotional,
@@ -8,7 +8,7 @@ const focusPassages: Record<string, string> = {
   "intellectual-focus": wellnessFocus.intellectual,
 };
 
-export function RoadJournal({ wellness }: { wellness: WellnessSelection }) {
+export function RoadJournal() {
   return (
     <div className="road-journal" data-road-journal>
       <div className="journal-scroll" data-journal-scroll>
@@ -39,13 +39,16 @@ export function RoadJournal({ wellness }: { wellness: WellnessSelection }) {
                     </p>
                   )}
                   {reflection.id === "stress-model" && <StressKey />}
-                  {reflection.id === "wellness-wheel" && <WellnessReading {...wellness} />}
+                  {reflection.id === "wellness-wheel" && <WellnessTranscript />}
                   {reflection.id === "looking-back" && <blockquote className="journal-quote" lang="ceb">“{classQuote}”</blockquote>}
                   {reflection.id === "overlook" && (
                     <div className="journal-colophon">
                       <p className="journal-label eyebrow">{arrival.next}</p>
                       <p className="journal-prose">{arrival.thanks}</p>
-                      <p className="journal-aside">{arrival.sources}</p>
+                      <p className="journal-signature">
+                        {arrival.signature}<br />
+                        <time dateTime="2026-12">{arrival.date}</time>
+                      </p>
                     </div>
                   )}
                 </div>

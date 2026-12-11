@@ -1,6 +1,6 @@
 export const wellnessStop = {
   sign: "The Well Stop",
-  instruction: "Choose a slice of the roadside wheel or pick a dimension below.",
+  instruction: "Click or tap a slice to explore my wellness.",
 };
 
 export const wellnessDimensions = [

@@ -623,14 +623,26 @@ body {
 
 .wellness-slice[role="button"] {
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 .wellness-slice-outline {
   opacity: 0;
 }
 
-.wellness-slice:is(:hover, [aria-pressed="true"]) .wellness-slice-outline {
-  opacity: .86;
+.wellness-slice[role="button"]:is(:hover, :focus-visible) .wellness-slice-fill {
+  filter: saturate(1.16) brightness(1.08);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wellness-slice-fill {
+    transition: filter .16s ease;
+  }
+}
+
+.wellness-slice[aria-pressed="true"] .wellness-slice-outline {
+  opacity: 1;
+  stroke: var(--clay);
 }
 
 .wellness-slice:focus-visible {
@@ -644,29 +656,95 @@ body {
   opacity: 1;
 }
 
+.wellness-label-leader {
+  fill: none;
+  stroke: var(--ink-soft);
+  stroke-width: .45;
+  stroke-linecap: round;
+}
+
+.wellness-dimension-label {
+  fill: var(--ink);
+  font-size: 6.35px;
+  font-weight: 650;
+}
+
+.wellness-slice[aria-pressed="true"] .wellness-dimension-label {
+  fill: var(--clay);
+  text-decoration: underline;
+}
+
+.journey[data-wellness-active] .journal-beat {
+  opacity: 0;
+}
+
+.journey[data-wellness-active] [data-beat="wellness-wheel"] {
+  visibility: hidden;
+}
+
+.journey[data-wellness-active] .journal-copy {
+  pointer-events: none;
+}
+
+.wellness-workbench {
+  position: absolute;
+  z-index: 2;
+  inset: max(96px, 15svh) max(var(--margin), calc((100% - 65rem) / 2)) auto;
+  display: grid;
+  grid-template-areas: "title chart" "reading chart";
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.25fr);
+  grid-template-rows: min-content 1fr;
+  align-items: start;
+  gap: 10px clamp(20px, 4vw, 64px);
+  color: var(--ink);
+}
+
+[data-beat="wellness-wheel"] h2,
+.wellness-workbench h2 {
+  font-size: clamp(2rem, min(4.1vw, 9svh), 3.35rem);
+}
+
+.wellness-workbench h2 {
+  grid-area: title;
+  font-family: var(--serif);
+  font-weight: 525;
+  line-height: 1.02;
+  letter-spacing: -.05em;
+}
+
 .wellness-reading {
-  margin-top: 10px;
+  grid-area: reading;
   color: var(--ink-soft);
   line-height: 1.48;
 }
 
-.journey[data-wellness-active] .journal-beat:not([data-beat="wellness-wheel"]) {
-  opacity: 0;
+.wellness-chart {
+  grid-area: chart;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  text-align: center;
 }
 
-[data-beat="wellness-wheel"] h2 {
-  font-size: clamp(2rem, min(4.1vw, 9svh), 3.35rem);
-}
-
-.wellness-instruction {
+.wellness-chart figcaption {
+  color: var(--clay);
+  font-family: var(--serif);
   font-size: .875rem;
+  font-weight: 600;
+}
+
+.wellness-chart svg {
+  display: block;
+  width: min(100%, clamp(330px, 40vw, 535px));
+  max-height: 35svh;
+  overflow: visible;
 }
 
 .wellness-choice {
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  margin-top: 9px;
+  flex-wrap: wrap;
 }
 
 .wellness-choice select {
@@ -721,8 +799,14 @@ body {
   margin-top: 15px;
 }
 
-.journal-colophon .journal-aside {
-  margin: 17px auto 0;
+.journal-signature {
+  margin-top: 17px;
+  color: var(--ink-soft);
+  font: italic 1.02rem / 1.35 var(--serif);
+}
+
+.journal-signature time {
+  font-size: .83em;
 }
 
 [data-beat="overlook"] {
@@ -764,10 +848,55 @@ body {
 
 .course-note {
   justify-self: end;
+  text-align: right;
 }
 
 .course-note span {
   margin-inline: .24em;
+}
+
+.references-link {
+  display: block;
+  width: max-content;
+  margin: 2px 0 0 auto;
+  color: var(--ink-soft);
+  font-size: .67rem;
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 2px;
+}
+
+.references-link:is(:hover, :focus-visible) {
+  color: var(--clay);
+  text-decoration-color: currentColor;
+}
+
+.references-page {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: clamp(46px, 12vh, 105px) 24px;
+  color: var(--ink);
+}
+
+.references-page h1 {
+  margin: 6px 0 25px;
+  font: 525 clamp(2.75rem, 8vw, 4.75rem) / 1 var(--serif);
+  letter-spacing: -.05em;
+}
+
+.references-page p + p {
+  margin-top: 12px;
+}
+
+.references-page a {
+  color: var(--clay);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.references-page > a {
+  display: inline-block;
+  margin-top: 25px;
 }
 
 .scroll-indicator {
@@ -870,8 +999,29 @@ body {
     display: block;
   }
 
-  .course-note {
+  .course-note .eyebrow {
     font-size: .54rem;
+    white-space: nowrap;
+  }
+
+  .references-link {
+    font-size: .62rem;
+  }
+
+  .wellness-workbench {
+    inset-block-start: max(67px, 9svh);
+    grid-template-areas: "title" "chart" "reading";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    gap: 8px;
+  }
+
+  .wellness-workbench h2 {
+    text-align: center;
+  }
+
+  .wellness-chart svg {
+    width: min(100%, 350px);
   }
 }
 
@@ -918,6 +1068,26 @@ body {
   .road-journal {
     top: 57px;
     bottom: calc(var(--footer-height) + 157px);
+  }
+
+  .wellness-workbench {
+    inset-block-start: 57px;
+    gap: 5px;
+  }
+
+  .wellness-chart svg {
+    max-height: clamp(125px, 25svh, 156px);
+  }
+
+  .wellness-dimension-label {
+    font-size: 6.9px;
+  }
+
+  .wellness-detail {
+    min-height: 0;
+    margin-top: 6px;
+    font-size: .87rem;
+    text-shadow: 0 0 4px var(--paper);
   }
 }
 
@@ -1017,30 +1187,16 @@ body {
     column-gap: 15px;
   }
 
-  .wellness-reading {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 7px 12px;
-    margin-top: 5px;
+  .wellness-workbench {
+    inset-block-start: max(52px, 13svh);
   }
 
-  .wellness-choice {
-    margin-top: 0;
+  .wellness-chart svg {
+    max-height: 38svh;
   }
 
   .wellness-detail {
-    display: grid;
-    grid-area: 2 / 1 / auto / -1;
-    grid-template-columns: 1fr 1fr;
-    min-height: 54px;
-    gap: 12px;
-    margin-top: 0;
     font-size: .865rem;
-  }
-
-  .wellness-detail p + p {
-    margin-top: 0;
   }
 
   .journal-label {
@@ -1151,7 +1307,7 @@ body {
     pointer-events: auto;
   }
 
-  .wellness-reading {
+  .wellness-workbench {
     display: none;
   }
 
