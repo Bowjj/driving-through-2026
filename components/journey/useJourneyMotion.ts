@@ -3,6 +3,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { wheelRadius } from "./IllustratedCar";
 import { roadGrade } from "./terrain";
+import { stressModel } from "../../content/journey";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -43,6 +44,7 @@ export function useJourneyMotion(
   frame: RefObject<HTMLDivElement | null>,
   phase: ExperiencePhase,
   setPhase: (phase: ExperiencePhase) => void,
+  setWheelActive: (active: boolean) => void,
 ) {
   const scrollDriver = useRef<ScrollTrigger | null>(null);
   const departureRun = useRef(0);
@@ -65,14 +67,16 @@ export function useJourneyMotion(
       ].map((name) => select(`[data-${name}]`)[0]);
       const wheels = select("[data-wheel]");
       const cargo = select("[data-cargo]");
+      const cargoLoads = cargo.map((bag) => stressModel.luggage.find(({ id }) => id === bag.getAttribute("data-cargo"))!);
       const [daylight, evening] = [select("[data-daylight]")[0], select("[data-evening]")[0]];
-      const [opening, firstMile, cue, track] = [
-        "opening", "first-mile", "scroll-cue", "track-fill",
+      const [opening, paragraphs, bridge, firstMile, cue, track] = [
+        "opening", "departure-paragraphs", "departure-bridge", "first-mile", "scroll-cue", "track-fill",
       ].map((name) => select(`[data-${name}]`)[0] as HTMLElement);
       const count = select("[data-route-count]")[0];
       const journal = select("[data-road-journal]")[0] as HTMLElement;
       const stack = select("[data-journal-scroll]")[0] as HTMLElement;
       const beats = select("[data-beat]") as HTMLElement[];
+      const wheelBeat = select('[data-beat="wellness-wheel"]')[0] as HTMLElement;
       const lastBeat = beats[beats.length - 1];
       const lastCopy = lastBeat.querySelector<HTMLElement>(".journal-copy")!;
       const destination = Number(lastBeat.dataset.distance);
@@ -82,6 +86,9 @@ export function useJourneyMotion(
       let home = 0;
       let journalHeight = 0;
       let previousPercent = -1;
+      let wheelEntry = 0;
+      let wheelHold = 0;
+      let wheelActive = false;
       let points: RoutePoint[] = [];
 
       function measureJourney() {
@@ -91,20 +98,28 @@ export function useJourneyMotion(
         departureRun.current = element!.offsetHeight + runway!.offsetHeight - window.innerHeight;
         journalHeight = journal.clientHeight;
         const lead = Math.min(68, journalHeight * .24);
+        const beatShift = (beat: HTMLElement) => {
+          const copyHeight = beat.querySelector<HTMLElement>(".journal-copy")!.offsetHeight;
+          const entryTop = Math.min(lead, Math.max(20, journalHeight - copyHeight - 20));
+          return journalHeight + beat.offsetTop - entryTop;
+        };
+        wheelEntry = beatShift(wheelBeat);
+        wheelHold = Math.min(330, Math.max(210, journalHeight * .75));
         const finalTop = Math.min(lead, journalHeight - lastCopy.offsetHeight - 24);
-        const readingRun = journalHeight + lastBeat.offsetTop - finalTop;
+        const readingRun = journalHeight + lastBeat.offsetTop - finalTop + wheelHold;
         const arrivalHold = Math.min(44, journalHeight * .12);
         route!.style.setProperty("--journal-run", `${readingRun}px`);
         points = [
           { scroll: 0, distance: 0 },
           { scroll: departureRun.current, distance: departureDistance },
-          ...beats.map((beat) => {
-            const copyHeight = beat.querySelector<HTMLElement>(".journal-copy")!.offsetHeight;
-            const entryTop = Math.min(lead, Math.max(22, journalHeight - copyHeight - 24));
-            return {
-              scroll: departureRun.current + journalHeight + beat.offsetTop - entryTop,
-              distance: Number(beat.dataset.distance),
-            };
+          ...beats.flatMap((beat) => {
+            const scroll = departureRun.current + beatShift(beat);
+            const distance = Number(beat.dataset.distance);
+            if (beat === wheelBeat) {
+              // The reading stays still while the car rolls gently past the service station.
+              return [{ scroll, distance }, { scroll: scroll + wheelHold, distance: distance + 46 }];
+            }
+            return [{ scroll: scroll + (beat.offsetTop > wheelBeat.offsetTop ? wheelHold : 0), distance }];
           }),
         ];
         points[points.length - 1].scroll = departureRun.current + readingRun - arrivalHold;
@@ -135,8 +150,8 @@ export function useJourneyMotion(
         const rotation = (distance / wheelRadius) * (180 / Math.PI);
         wheels.forEach((wheel) => wheel.setAttribute("transform", `rotate(${rotation})`));
         cargo.forEach((bag, index) => {
-          const packing = ease(clamp((distance - (2230 + index * 305)) / 185));
-          const unpacking = ease(clamp((distance - (3970 - index * 94)) / 190));
+          const packing = ease(clamp((distance - cargoLoads[index].loadAt) / 185));
+          const unpacking = ease(clamp((distance - (3910 - index * 125)) / 190));
           const loaded = packing * (1 - unpacking);
           bag.setAttribute("opacity", String(loaded));
           bag.setAttribute("transform", `translate(0 ${-9 * (1 - loaded)})`);
@@ -148,9 +163,19 @@ export function useJourneyMotion(
         const departure = ease(clamp((departureProgress - .35) / .23));
         const arrival = ease(clamp((departureProgress - .61) / .23));
         reveal(opening, 1 - departure, -16 * departure);
+        reveal(paragraphs, 1 - ease(clamp((departureProgress - .18) / .12)));
+        reveal(bridge, ease(clamp((departureProgress - .26) / .12)));
         reveal(firstMile, arrival * (1 - leavingFirstMile), 16 * (1 - arrival - leavingFirstMile));
         reveal(cue, 1 - clamp((departureProgress - .05) / .2));
-        stack.style.transform = `translateY(${journalHeight - Math.max(0, scroll - departureRun.current)}px)`;
+        const elapsed = Math.max(0, scroll - departureRun.current);
+        const stationTime = elapsed - wheelEntry;
+        const readingTravel = elapsed - gsap.utils.clamp(0, wheelHold, stationTime);
+        stack.style.transform = `translateY(${journalHeight - readingTravel}px)`;
+        const atStation = stationTime >= 0 && stationTime <= wheelHold;
+        if (atStation !== wheelActive) {
+          wheelActive = atStation;
+          setWheelActive(atStation);
+        }
 
         const progress = distance / destination;
         track.style.transform = `scaleX(${progress})`;
@@ -181,7 +206,7 @@ export function useJourneyMotion(
         [car, sky, farHills, nearHills, roadside, road, ...wheels].forEach((node) => {
           node.removeAttribute("transform");
         });
-        [opening, firstMile, cue, track, stack].forEach((node) => node.removeAttribute("style"));
+        [opening, paragraphs, bridge, firstMile, cue, track, stack].forEach((node) => node.removeAttribute("style"));
         cargo.forEach((bag) => {
           bag.setAttribute("opacity", "0");
           bag.removeAttribute("transform");
@@ -190,6 +215,7 @@ export function useJourneyMotion(
         evening.setAttribute("opacity", "0");
         route.style.removeProperty("--journal-run");
         count.textContent = "00%";
+        if (wheelActive) setWheelActive(false);
       };
     });
 
@@ -197,7 +223,7 @@ export function useJourneyMotion(
       media.revert();
       history.scrollRestoration = restoration;
     };
-  }, [frame]);
+  }, [frame, setWheelActive]);
 
   useLayoutEffect(() => {
     if (phase === "ready" || phase === "journey") {

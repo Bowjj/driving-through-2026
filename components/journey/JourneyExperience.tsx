@@ -2,17 +2,22 @@
 
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { journey } from "../../content/journey";
+import type { WellnessId } from "../../content/wellness";
 import { JourneyCover } from "./JourneyCover";
 import { JourneyLoading } from "./JourneyLoading";
 import { JourneyScene } from "./JourneyScene";
 import { RoadJournal } from "./RoadJournal";
 import { useJourneyMotion, type ExperiencePhase } from "./useJourneyMotion";
+import { WellnessWheel } from "./WellnessWheel";
 
 export function JourneyExperience() {
   const [phase, setPhase] = useState<ExperiencePhase>("loading");
+  const [wheelActive, setWheelActive] = useState(false);
+  const [dimension, setDimension] = useState<WellnessId>("physical");
   const frame = useRef<HTMLDivElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
-  useJourneyMotion(frame, phase, setPhase);
+  useJourneyMotion(frame, phase, setPhase, setWheelActive);
+  const wellness = { active: phase === "journey" && wheelActive, selected: dimension, onSelect: setDimension };
 
   const revealCover = useCallback(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -24,7 +29,7 @@ export function JourneyExperience() {
   }, [phase]);
 
   return (
-    <main className="journey" data-experience={phase}>
+    <main className="journey" data-experience={phase} data-wellness-active={wellness.active || undefined}>
       {phase !== "journey" && (
         <JourneyLoading loading={phase === "loading"} onReady={revealCover} />
       )}
@@ -54,7 +59,12 @@ export function JourneyExperience() {
               </h1>
               <p className="subtitle">{journey.opening.subtitle}</p>
               <div className="story-rule" aria-hidden="true"><span /></div>
-              <p className="story-copy">{journey.opening.body}</p>
+              <div className="departure-copy">
+                <div className="story-copy departure-paragraphs" data-departure-paragraphs>
+                  {journey.opening.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+                </div>
+                <p className="story-copy departure-bridge" data-departure-bridge>{journey.opening.bridge}</p>
+              </div>
             </article>
           </div>
           <article className="narrative first-mile" aria-labelledby="first-mile-title" data-first-mile>
@@ -65,8 +75,8 @@ export function JourneyExperience() {
           </article>
         </div>
 
-        <RoadJournal />
-        <JourneyScene />
+        <RoadJournal wellness={wellness} />
+        <JourneyScene stationWheel={<WellnessWheel {...wellness} />} />
 
         <footer className="journey-footer frame-inset">
           <p className="eyebrow figure-caption"><span>Fig. 01</span> The Open Road</p>

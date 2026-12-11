@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Roadside } from "./Roadside";
 import { roadGrade } from "./terrain";
 
@@ -16,10 +17,10 @@ const trees = [
   [5930, 278, .48], [6150, 276, .58], [7040, 279, .55], [7110, 277, .76],
 ];
 
-export function Landscape() {
+export function Landscape({ stationWheel }: { stationWheel: ReactNode }) {
   return (
     <>
-      <g data-sky>
+      <g data-sky aria-hidden="true">
         <g className="sun" data-daylight>
           <circle cx="1114" cy="93" r="35" fill="#e4ce94" />
           <path d="M1093 114q14-3 33-.5m-28 7 22-.5m-16 7 12-.5" fill="none" stroke="#aa8c55" strokeWidth=".75" opacity=".48" />
@@ -37,13 +38,13 @@ export function Landscape() {
         <path d="M298 164q5-4 10 1 5-4 10-1m19-9q3-3 7 1 3-3 7-2m706-11q4-3 8 1 4-3 8-2" fill="none" stroke="#727c6f" strokeWidth="1.05" strokeLinecap="round" />
       </g>
 
-      <g data-far-hills>
+      <g data-far-hills aria-hidden="true">
         <path d="M-180 255Q-94 199 8 204C103 208 138 146 235 153c94 7 128 69 218 71 103 2 162-56 258-46 80 8 111 40 198 35 86-5 134-68 235-58 91 9 128 54 223 61 80 6 130-38 215-40 91-3 141 48 219 43 88-5 132-67 226-59 79 7 143 71 237 60C2410 202 2450 193 2580 208S2770 238 2900 217 3120 213 3290 224V288H-180Z" fill="#c7d0c8" />
         <path d="M-180 247c109 6 207-44 306-42 106 1 181 51 288 39 99-10 135-46 225-47 94 0 145 52 233 49 96-4 154-58 241-49 89 9 147 50 240 44 95-6 164-43 252-36 75 6 116 47 197 43 84-4 159-47 246-46 90 1 141 45 227 38C2390 229 2490 218 2620 231S2840 245 2930 235 3160 232 3290 240V287H-180Z" fill="#b4c3ad" />
         <path d="M111 194q52-32 105-31 61-2 107 36m660 3q56-36 133-34m17 1q26 3 49 12M497 235q78-31 145-28 32 0 61 9" stroke="#7e9282" strokeWidth="1" fill="none" opacity=".6" strokeLinecap="round" />
       </g>
 
-      <g data-near-hills>
+      <g data-near-hills aria-hidden="true">
         <path d="M-180 257c101 10 193-26 285-23 90 4 140 30 226 31 123 1 148-27 251-27 85 0 150 20 226 13 98-9 154-26 235-12 88 15 128 18 205 8 75-9 169-30 262-12 98 19 140 29 215 15 93-17 154-24 224-7 81 20 149 22 230-3 78-17 121-15 188-4C2510 262 2620 222 2760 223S2910 249 3070 245 3270 223 3430 232 3590 258 3740 251 3960 227 4140 239 4350 259 4500 253 4740 242 4990 253V292H-180Z" fill="#9fae90" />
         <path d="M-180 267c94 1 155-12 229-10 128 3 201 26 301 23 119-3 153-29 275-26 111 2 164 22 272 16 115-6 148-20 249-13 87 6 151 16 264 15 115-1 156-16 258-15 111 1 184 22 291 16 101-6 167-23 238-20 76 2 169 6 252 5C2560 253 2640 251 2770 260S2910 268 3050 260 3240 255 3390 266 3650 265 3810 263 4120 262 4320 267 4680 265 4990 267V293H-180Z" fill="#b8bd98" />
         <path d="M-45 263c51-14 100-21 144-19m247 32q91-2 149-18m550-12c48 5 89 25 150 21m268-22q43 2 86 10m48 13q53 8 115-6" fill="none" stroke="#76886d" strokeWidth="1" opacity=".7" strokeLinecap="round" />
@@ -62,7 +63,7 @@ export function Landscape() {
         <g className="departure-sign"><RoadSign x={302} number="00" /></g>
         <RoadSign x={1690} number="01" />
         <path d="M311 279q16-4 34 0m1352 1q15-6 34-1M125 276q15-4 27 1m1012-2q17-5 33 1" fill="none" stroke="#6c795f" strokeWidth="1" strokeLinecap="round" />
-        <Roadside />
+        <Roadside stationWheel={stationWheel} />
       </g>
     </>
   );

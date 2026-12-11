@@ -1,4 +1,6 @@
-import { roadsideMessages, wellnessStop } from "../../content/journey";
+import type { ReactNode } from "react";
+import { roadsideMessages } from "../../content/journey";
+import { wellnessStop } from "../../content/wellness";
 import { roadGrade } from "./terrain";
 
 const signs = [
@@ -7,18 +9,20 @@ const signs = [
   { x: 2560, id: "only-sadness", tilt: -4 },
 ] as const;
 
-export function Roadside() {
+export function Roadside({ stationWheel }: { stationWheel: ReactNode }) {
   return (
     <>
       {signs.map(({ x, id, tilt }) => (
-        <Plank key={id} x={x} tilt={tilt} text={roadsideMessages.find((sign) => sign.id === id)!.text} crossed={id === "only-sadness"} />
+        <Plank key={id} x={x} tilt={tilt} text={roadsideMessages.assumptions.find((sign) => sign.id === id)!.text} crossed={id === "only-sadness"} />
       ))}
-      <Plank x={2860} tilt={-3} text="Listen first" kind />
+      <Plank x={2700} tilt={-3} text={roadsideMessages.understanding[0]} kind />
+      <Plank x={2870} tilt={3} text={roadsideMessages.understanding[1]} kind />
+      <Plank x={3050} tilt={-3} text={roadsideMessages.understanding[2]} kind />
       <Plank x={3660} tilt={3} text="Slow grade" kind />
-      <Plank x={4420} tilt={-2} text="Rest ahead" kind />
+      <Plank x={4420} tilt={-2} text="Take a breath" kind />
       <Crates x={3180} />
       <Crates x={3885} />
-      <ServiceStation />
+      <ServiceStation wheel={stationWheel} />
       <Plank x={6965} tilt={-3} text="2026 overlook" kind />
       <g transform="translate(6540 278)">
         <Bench />
@@ -30,7 +34,7 @@ export function Roadside() {
 
 function Plank({ x, tilt, text, crossed, kind }: { x: number; tilt: number; text: string; crossed?: boolean; kind?: boolean }) {
   return (
-    <g transform={`translate(${x} ${278 + roadGrade(x).lift}) rotate(${tilt})`} stroke="#665e4b" strokeLinejoin="round">
+    <g transform={`translate(${x} ${278 + roadGrade(x).lift}) rotate(${tilt})`} stroke="#665e4b" strokeLinejoin="round" aria-hidden="true">
       <path d="m-4 0 1-69 6-1 1 70" fill="#9d8863" strokeWidth="1.15" />
       <g transform="translate(0 -11)">
         <path d={kind ? "M-56-69l100 1 13 14-14 13-99-2Z" : "m-65-69 128-1 2 27-129 1Z"} fill={kind ? "#dfcf9e" : "#d5c7a7"} strokeWidth="1.25" />
@@ -52,7 +56,7 @@ function Crates({ x }: { x: number }) {
   );
 }
 
-function ServiceStation() {
+function ServiceStation({ wheel }: { wheel: ReactNode }) {
   return (
     <g transform="translate(5020 279)" stroke="#535d4e" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" data-service-station>
       <path d="M-155 0q68-8 178-6 64 1 180 6" fill="#a6aa82" stroke="none" />
@@ -60,7 +64,7 @@ function ServiceStation() {
       <path d="m-119-78 11-21 155-1 11 22Z" fill="#a86451" />
       <path d="M-111-84h162m-145-11-5 11m25-11-3 11m24-11-2 11m24-11v11m23-11 2 11m22-11 4 11m22-11 4 11" fill="none" stroke="#794b3f" strokeWidth="1" />
       <path d="M-103-76h144v15h-144Z" fill="#eddfb8" strokeWidth="1" />
-      <text x="-31" y="-65" textAnchor="middle" stroke="none" fill="#384435" fontSize="9.5" letterSpacing="2" fontWeight="750">{wellnessStop.sign.toUpperCase()}</text>
+      <text x="-31" y="-65" textAnchor="middle" stroke="none" fill="#384435" fontSize="9.5" letterSpacing="2" fontWeight="750" aria-hidden="true">{wellnessStop.sign.toUpperCase()}</text>
       <path d="M-99-48h67v48h-67Z" fill="#9aa589" />
       <path d="M-95-44h59v18h-59Z" fill="#c3cfc5" />
       <path d="M-65-44v18m-30 13h59m-59 6h59" fill="none" strokeWidth="1" />
@@ -68,27 +72,12 @@ function ServiceStation() {
       <path d="M-15-42H5v18h-20Zm10 27h1" fill="#d6ddd1" strokeWidth="1" />
       <path d="M19-44h19v17H19Zm9 0v17m-9-8h19" fill="#b6c7bd" strokeWidth="1" />
       <path d="M-116 0h173" fill="none" strokeWidth="2" />
-      <g transform="translate(111 -55)">
-        <path d="M-5 54V10H5v44" fill="#9d8863" strokeWidth="1.3" />
-        <WellnessWheel />
+      <g transform="translate(111 -85)">
+        <path d="M-5 84V10H5v74" fill="#9d8863" strokeWidth="1.3" />
+        <g transform="scale(1.24)">{wheel}</g>
       </g>
       <path d="M86-6h50l-3 6H90Z" fill="#c2a97f" strokeWidth="1" />
       <g transform="translate(183 0)"><Bench /></g>
-    </g>
-  );
-}
-
-export function WellnessWheel() {
-  return (
-    <g stroke="#535d4e" strokeWidth="1.7" strokeLinecap="round">
-      <circle r="37" fill="#4f594c" />
-      <circle r="30" fill="#efdfb3" stroke="#415047" />
-      <path d="M0 0v-28a28 28 0 0 1 24 14Z" fill="#a5b19a" stroke="none" />
-      <path d="M0 0l24 14a28 28 0 0 1-24 14Z" fill="#c68b72" stroke="none" />
-      <path d="M0 0v28a28 28 0 0 1-24-14Z" fill="#adbec3" stroke="none" />
-      <path d="M0 0l-24-14a28 28 0 0 1 24-14Z" fill="#d1bd87" stroke="none" />
-      <path d="M0-29v58m-25-14 50-30m-50 0 50 30" fill="none" stroke="#646e57" strokeWidth="1" />
-      <circle r="8" fill="#f5eacb" strokeWidth="1.25" />
     </g>
   );
 }

@@ -1,7 +1,14 @@
-import { milestones, roadsideMessages, stressors } from "../../content/journey";
-import { WellnessWheel } from "./Roadside";
+import { arrival, classQuote, milestones, roadsideMessages, stressModel } from "../../content/journey";
+import { wellnessFocus } from "../../content/wellness";
+import { WellnessReading, type WellnessSelection } from "./WellnessWheel";
 
-export function RoadJournal() {
+const focusPassages: Record<string, string> = {
+  "emotional-focus": wellnessFocus.emotional,
+  "spiritual-focus": wellnessFocus.spiritual,
+  "intellectual-focus": wellnessFocus.intellectual,
+};
+
+export function RoadJournal({ wellness }: { wellness: WellnessSelection }) {
   return (
     <div className="road-journal" data-road-journal>
       <div className="journal-scroll" data-journal-scroll>
@@ -18,20 +25,28 @@ export function RoadJournal() {
               >
                 <div className="journal-copy">
                   {reflection.label && <p className="journal-label eyebrow">{reflection.label}</p>}
-                  <h2 id={`${reflection.id}-title`}>{reflection.title}</h2>
-                  <p>{reflection.body}</p>
+                  <h2 id={`${reflection.id}-title`} className={reflection.quiet ? "sr-only" : undefined}>{reflection.title}</h2>
+                  {reflection.paragraphs && (
+                    <div className="journal-prose">
+                      {reflection.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+                    </div>
+                  )}
+                  {focusPassages[reflection.id] && <p className="journal-prose">{focusPassages[reflection.id]}</p>}
                   {reflection.id === "assumptions" && (
-                    <p className="journal-aside roadside-transcript">The roadside signs show examples of stigma: {roadsideMessages.map(({ text }) => `“${text}”`).join(", ")}.</p>
-                  )}
-                  {reflection.id === "wellness-wheel" && (
-                    <svg className="static-wheel" viewBox="-40 -40 80 80" aria-hidden="true">
-                      <WellnessWheel />
-                    </svg>
-                  )}
-                  {reflection.id === "what-i-carry" && (
-                    <p className="journal-aside">
-                      <span>On the packing list</span> {stressors.map(({ label }) => label.toLowerCase()).join(" · ")}
+                    <p className="journal-aside roadside-transcript">
+                      The roadside signs leave {roadsideMessages.assumptions.map(({ text }) => `“${text}”`).join(", ")} behind.
+                      Later signs read {roadsideMessages.understanding.map((text) => `“${text}”`).join(", ")}.
                     </p>
+                  )}
+                  {reflection.id === "stress-model" && <StressKey />}
+                  {reflection.id === "wellness-wheel" && <WellnessReading {...wellness} />}
+                  {reflection.id === "looking-back" && <blockquote className="journal-quote" lang="ceb">“{classQuote}”</blockquote>}
+                  {reflection.id === "overlook" && (
+                    <div className="journal-colophon">
+                      <p className="journal-label eyebrow">{arrival.next}</p>
+                      <p className="journal-prose">{arrival.thanks}</p>
+                      <p className="journal-aside">{arrival.sources}</p>
+                    </div>
                   )}
                 </div>
               </article>
@@ -40,5 +55,17 @@ export function RoadJournal() {
         ))}
       </div>
     </div>
+  );
+}
+
+function StressKey() {
+  return (
+    <dl className="stress-key">
+      <div><dt>Car capacity</dt><dd>{stressModel.capacity}</dd></div>
+      <div><dt>Luggage</dt><dd>{stressModel.luggage.map(({ label }) => label.toLowerCase()).join(" · ")}</dd></div>
+      <div><dt>Uphill road</dt><dd>{stressModel.road}</dd></div>
+      <div><dt>Personal susceptibility</dt><dd>{stressModel.susceptibility}</dd></div>
+      <div><dt>Protective factors</dt><dd>{stressModel.protection}</dd></div>
+    </dl>
   );
 }

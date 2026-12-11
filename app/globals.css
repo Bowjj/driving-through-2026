@@ -146,6 +146,7 @@ body {
   z-index: 1;
   inset: clamp(101px, 15.4svh, 175px) var(--margin) auto;
   display: grid;
+  pointer-events: none;
 }
 
 .narrative {
@@ -155,6 +156,7 @@ body {
   width: 100%;
   text-align: center;
   text-wrap: pretty;
+  pointer-events: auto;
 }
 
 .first-mile {
@@ -248,6 +250,25 @@ body {
   font-size: clamp(.97rem, 1.4vw, 1.125rem);
   line-height: 1.58;
   text-wrap: balance;
+}
+
+.departure-copy {
+  display: grid;
+}
+
+.departure-copy > * {
+  grid-area: 1 / 1;
+}
+
+.departure-paragraphs p + p {
+  margin-top: 6px;
+}
+
+.departure-bridge {
+  font-family: var(--serif);
+  font-style: italic;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .departure {
@@ -505,8 +526,8 @@ body {
 
 .journal-beat {
   display: flex;
-  min-height: clamp(240px, 51svh, 495px);
-  padding: 0 max(var(--margin), calc((100% - 62rem) / 2)) clamp(36px, 10svh, 82px);
+  min-height: clamp(155px, 22svh, 209px);
+  padding: 0 max(var(--margin), calc((100% - 62rem) / 2)) clamp(30px, 4.8svh, 50px);
 }
 
 .journal-beat[data-position="right"] {
@@ -516,10 +537,6 @@ body {
 .journal-beat[data-position="center"] {
   justify-content: center;
   text-align: center;
-}
-
-.journal-thread[data-thread="wellness"] .journal-beat {
-  min-height: clamp(260px, 58svh, 545px);
 }
 
 .journal-copy {
@@ -536,17 +553,31 @@ body {
 
 .journal-copy h2 {
   color: var(--ink);
-  font: 525 clamp(2.2rem, 4.6vw, 4.2rem) / 1.01 var(--serif);
+  font: 525 clamp(2.2rem, 4.25vw, 3.75rem) / 1.01 var(--serif);
   letter-spacing: -.055em;
   word-spacing: .07em;
   text-wrap: balance;
 }
 
-.journal-copy h2 + p {
+.journal-prose {
   margin-top: 13px;
   color: var(--ink-soft);
   font-size: clamp(.97rem, 1.4vw, 1.12rem);
   line-height: 1.55;
+}
+
+.journal-prose p + p {
+  margin-top: .65em;
+}
+
+.journal-copy h2.sr-only + .journal-prose {
+  margin-top: 0;
+}
+
+.journal-quote {
+  margin-top: .48em;
+  color: var(--clay);
+  font: italic clamp(1.35rem, 2.8vw, 2.4rem) / 1.14 var(--serif);
 }
 
 .journal-aside {
@@ -567,13 +598,144 @@ body {
   @apply sr-only;
 }
 
-.static-wheel {
+.wellness-transcript {
   display: none;
 }
 
-[data-beat="carry-forward"] {
+.stress-key {
+  display: grid;
+  gap: 10px 20px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 14px;
+  color: var(--ink-soft);
+  font-size: .88rem;
+  line-height: 1.45;
+}
+
+.stress-key dt {
+  color: var(--clay);
+  font-weight: 680;
+}
+
+.stress-key dd {
+  margin-top: 2px;
+}
+
+.wellness-slice[role="button"] {
+  cursor: pointer;
+}
+
+.wellness-slice-outline {
+  opacity: 0;
+}
+
+.wellness-slice:is(:hover, [aria-pressed="true"]) .wellness-slice-outline {
+  opacity: .86;
+}
+
+.wellness-slice:focus-visible {
+  outline: none;
+}
+
+.wellness-slice:focus-visible .wellness-slice-outline {
+  stroke: #302e26;
+  stroke-width: 2.5;
+  stroke-dasharray: 2 1;
+  opacity: 1;
+}
+
+.wellness-reading {
+  margin-top: 10px;
+  color: var(--ink-soft);
+  line-height: 1.48;
+}
+
+.journey[data-wellness-active] .journal-beat:not([data-beat="wellness-wheel"]) {
+  opacity: 0;
+}
+
+[data-beat="wellness-wheel"] h2 {
+  font-size: clamp(2rem, min(4.1vw, 9svh), 3.35rem);
+}
+
+.wellness-instruction {
+  font-size: .875rem;
+}
+
+.wellness-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 9px;
+}
+
+.wellness-choice select {
+  min-height: 42px;
+  min-width: 10.5rem;
+  padding: 4px 8px;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.wellness-choice select:focus-visible {
+  outline: 2px solid var(--clay);
+  outline-offset: 2px;
+}
+
+.wellness-rating,
+.wellness-entry h3 span {
+  color: var(--clay);
+  font-family: var(--serif);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.wellness-focus-mark {
+  color: var(--clay);
+  font-size: .68rem;
+  font-weight: 680;
+  white-space: nowrap;
+}
+
+.wellness-detail {
+  min-height: 88px;
+  margin-top: 10px;
+  font-size: .94rem;
+}
+
+.wellness-detail p + p,
+.wellness-entry p + p {
+  margin-top: 4px;
+}
+
+.wellness-detail strong,
+.wellness-entry strong {
+  color: var(--ink);
+  font-weight: 670;
+}
+
+.journal-colophon {
+  margin-top: 15px;
+}
+
+.journal-colophon .journal-aside {
+  margin: 17px auto 0;
+}
+
+[data-beat="overlook"] {
   min-height: 0;
   padding-bottom: 0;
+}
+
+[data-beat="carry-forward"] {
+  padding-bottom: calc(clamp(30px, 4.8svh, 50px) + 24px);
+}
+
+[data-beat="overlook"] h2 {
+  font-size: clamp(2.15rem, min(5.1vw, 10svh), 4.2rem);
 }
 
 .journey-footer {
@@ -736,6 +898,23 @@ body {
     height: 174px;
   }
 
+  .opening .subtitle {
+    margin-top: 8px;
+  }
+
+  .opening .story-rule {
+    margin-block: 7px 6px;
+  }
+
+  .departure-paragraphs {
+    width: 100%;
+    max-width: 100%;
+    font-size: .88rem;
+    line-height: 1.4;
+    text-wrap: pretty;
+    background: linear-gradient(var(--paper) 80%, color-mix(in srgb, var(--paper) 86%, transparent) 95%, transparent);
+  }
+
   .road-journal {
     top: 57px;
     bottom: calc(var(--footer-height) + 157px);
@@ -825,9 +1004,43 @@ body {
     font-size: clamp(1.85rem, min(5.5vw, 9svh), 3.2rem);
   }
 
-  .journal-copy h2 + p {
+  .journal-prose {
     margin-top: 8px;
     font-size: clamp(.875rem, 2.4svh, 1rem);
+  }
+
+  .departure-paragraphs p + p {
+    margin-top: 3px;
+  }
+
+  .stress-key {
+    column-gap: 15px;
+  }
+
+  .wellness-reading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 7px 12px;
+    margin-top: 5px;
+  }
+
+  .wellness-choice {
+    margin-top: 0;
+  }
+
+  .wellness-detail {
+    display: grid;
+    grid-area: 2 / 1 / auto / -1;
+    grid-template-columns: 1fr 1fr;
+    min-height: 54px;
+    gap: 12px;
+    margin-top: 0;
+    font-size: .865rem;
+  }
+
+  .wellness-detail p + p {
+    margin-top: 0;
   }
 
   .journal-label {
@@ -843,6 +1056,12 @@ body {
   .countryside {
     /* Compress just the scenery, keeping the road and car at their original proportions. */
     transform: translateY(109px) scaleY(.61);
+  }
+
+  .station-wheel {
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: scaleY(1.64);
   }
 
   [data-sky] {
@@ -908,8 +1127,7 @@ body {
     transform: none;
   }
 
-  .journal-beat,
-  .journal-thread[data-thread="wellness"] .journal-beat {
+  .journal-beat {
     min-height: 0;
     padding-bottom: clamp(38px, 8svh, 80px);
   }
@@ -923,10 +1141,36 @@ body {
     margin-top: 12px;
   }
 
-  .static-wheel {
+  .departure-copy {
     display: block;
-    width: 76px;
+  }
+
+  .departure-bridge {
+    margin-top: 12px;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .wellness-reading {
+    display: none;
+  }
+
+  .wellness-transcript {
+    display: grid;
+    gap: 18px;
     margin-top: 16px;
+    color: var(--ink-soft);
+    font-size: .94rem;
+  }
+
+  .wellness-entry h3 {
+    margin-bottom: 5px;
+    color: var(--ink);
+    font: 600 1.15rem var(--serif);
+  }
+
+  .wellness-entry h3 span {
+    margin-inline-start: .25em;
   }
 
   .figure-caption {
